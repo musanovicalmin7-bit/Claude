@@ -647,6 +647,14 @@ function exportMesserli() {
     }
   }
   var abgeglichen = {};
+  // Tage, die schon über einen bewilligten Antrag exportiert wurden (Woche damals noch nicht abgeschickt):
+  // kommt dieselbe Absenz später mit dem Wochenrapport, wird sie nicht nochmals gebucht (sonst doppelte Ferien).
+  var ueberAntrag = {}, props = PropertiesService.getScriptProperties().getProperties();
+  antragRows_().forEach(function (r) {
+    var s = props['antragExp_' + String(r.v[A.ID])]; if (!s) return;
+    var k = String(r.v[A.MA]).trim().toLowerCase();
+    s.split(',').forEach(function (ch) { ueberAntrag[k + '|' + ch] = 1; });
+  });
 
   for (var i = 1; i < data.length; i++) {
     var maNr = trim_(data[i][R.NR]), ma = trim_(data[i][R.MA]);
@@ -676,6 +684,11 @@ function exportMesserli() {
       }
     } else if (alt[pkey(data[i])]) {
       warn[ma + ', Woche ' + chFromIso_(pkey(data[i]).split('|')[1]) + ': wurde nach dem Export korrigiert – Messerli prüfen (besser Export „Ja“ verwenden)'] = 1;
+    }
+    if (kosten.absenz.hasOwnProperty(auftrag) && ueberAntrag[ma.toLowerCase() + '|' + fmtChDate_(datum)]) {
+      if (offen) markieren.push(i);
+      warn[ma + ', ' + fmtChDate_(datum) + ': ' + auftrag + ' war schon über den bewilligten Antrag exportiert – nicht nochmals gebucht'] = 1;
+      continue;
     }
     if (offen) markieren.push(i);
     if (!minD || datum < minD) minD = datum;

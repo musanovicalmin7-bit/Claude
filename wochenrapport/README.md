@@ -110,6 +110,8 @@ Ersetzt die Papierformulare. Ablauf:
    alle bewilligten Abwesenheiten (auch vergangene), die noch nicht eingetragen sind (Knopf „✓ Im Dispo eingetragen“), und stornierte,
    die schon eingetragen waren (Knopf „✓ Aus Dispo gelöscht“). Gespeichert im Reiter `Anträge`, Spalten U und V
    (Datum + Name; von Hand leeren = wieder offen).
+   Ab 5.19: Wurde eine bewilligte Absenz schon direkt aus dem Antrag exportiert (Woche damals nicht abgeschickt),
+   bucht der Export dieselbe Absenz aus dem später abgeschickten Wochenrapport nicht nochmals (Hinweis im Export-Dialog).
    Tagessoll und Arbeitstage stehen im Reiter `Mitarbeiter`, Spalte G (leer = 8 h) und H (leer = Mo–Fr,
    z. B. „Mo–Do“ oder „Di, Mi, Fr“).
    Spalte I „Keine Zeiterfassung“ (x) blendet die Person im Reiter **Kontrolle** aus (z. B. ohne Rapportpflicht).
