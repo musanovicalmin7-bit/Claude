@@ -705,6 +705,14 @@ function exportMesserli() {
     // Fallback auf die Zeile "Arbeit" im Kostenarten-Reiter.
     var kostenart = istAbsenz ? kosten.absenz[auftrag] : (rec.kostenart || kosten.arbeit);
     if (!kostenart) warn['Kostenart fehlt für: ' + (istAbsenz ? auftrag : ('Arbeit bei ' + ma))] = 1;
+    // Ferien nie mit mehr als dem Tagessoll buchen (z. B. 8 h statt 7.2 h bei 90 %), sonst zu viel Ferienabzug.
+    if (istAbsenz && /^ferien(?!\s*gutschrift)/i.test(auftrag)) {
+      var ferH = pensum_(rec).stunden;
+      if (stunden > ferH + 0.01) {
+        warn[ma + ', ' + fmtChDate_(datum) + ': Ferien ' + stunden + ' h auf Tagessoll ' + (Math.round(ferH * 100) / 100) + ' h gekürzt'] = 1;
+        stunden = ferH;
+      }
+    }
 
     lines.push([fmtChDate_(datum), projektnummer, maNr, ma, bemerkung, kostenart, toHHMM_(stunden)]
       .map(csvCell_).join(';'));

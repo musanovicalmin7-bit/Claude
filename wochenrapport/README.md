@@ -112,6 +112,8 @@ Ersetzt die Papierformulare. Ablauf:
    (Datum + Name; von Hand leeren = wieder offen).
    Ab 5.19: Wurde eine bewilligte Absenz schon direkt aus dem Antrag exportiert (Woche damals nicht abgeschickt),
    bucht der Export dieselbe Absenz aus dem später abgeschickten Wochenrapport nicht nochmals (Hinweis im Export-Dialog).
+   Ab 5.20: Ferien werden höchstens mit dem Tagessoll laut Spalte G exportiert (z. B. 7.2 h bei 90 %); mehr wird gekürzt
+   und im Export-Dialog gemeldet.
    Tagessoll und Arbeitstage stehen im Reiter `Mitarbeiter`, Spalte G (leer = 8 h) und H (leer = Mo–Fr,
    z. B. „Mo–Do“ oder „Di, Mi, Fr“).
    Spalte I „Keine Zeiterfassung“ (x) blendet die Person im Reiter **Kontrolle** aus (z. B. ohne Rapportpflicht).
