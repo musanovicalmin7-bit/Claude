@@ -240,7 +240,7 @@
   <!-- Schritt 1: Name (nur beim ersten Mal) -->
   <section id="nameScreen" style="display:none">
     <h2>Wer bist du?</h2>
-    <div style="font-size:11px;color:#8a94a3;margin:-6px 0 8px">Version 5.20 · Ferienanträge mit Freigabe</div>
+    <div style="font-size:11px;color:#8a94a3;margin:-6px 0 8px">Version 5.21 · Ferienanträge mit Freigabe</div>
     <input id="nameSearch" placeholder="Name tippen …" autocomplete="off">
     <div id="nameList"></div>
   </section>
@@ -302,8 +302,10 @@
   <section id="freigabeScreen" style="display:none">
     <div class="block-label">Offen</div>
     <div class="alist" id="frOffen"><div class="acempty">Lädt …</div></div>
+    <div id="dispoBlock" style="display:none">
     <div class="block-label">Fürs Dispo / Outlook <span id="dispoCnt"></span></div>
     <div class="alist" id="frDispo"><div class="acempty">Lädt …</div></div>
+    </div>
     <div class="block-label">Bewilligte Abwesenheiten (ab heute) <label style="font-weight:400;text-transform:none;letter-spacing:0;margin-left:8px"><input type="checkbox" id="frNurFerien" checked> nur Ferien</label></div>
     <div class="alist" id="frBewilligt"><div class="acempty">Lädt …</div></div>
     <div class="block-label">Entschieden (letzte 30 Tage)</div>
@@ -421,7 +423,7 @@
     google.script.run
       .withSuccessHandler(function(res){
         btn.disabled=false; btn.textContent="Weiter";
-        if(res&&res.ok){ CURRENT={nr:PENDING.nr,name:PENDING.name,pinValue:val,gl:!!res.gl}; PENDING=null; showMain(); }
+        if(res&&res.ok){ CURRENT={nr:PENDING.nr,name:PENDING.name,pinValue:val,gl:!!res.gl,dispo:!!res.dispo}; PENDING=null; showMain(); }
         else if(res&&res.locked){ showErr("Zu viele falsche Eingaben – bitte 15 Minuten warten."); }
         else { showErr("Falscher PIN – bitte nochmals versuchen."); $("pinInput").value=""; $("pinInput").focus(); }
       })
@@ -961,9 +963,9 @@
     if(mode==="gl"&&a.status==="offen") h+='<textarea placeholder="Kommentar (bei Ablehnung Pflicht)"></textarea>'+
       '<div class="abtns"><button type="button" class="b-no" data-act="abgelehnt">Ablehnen</button><button type="button" class="b-ok" data-act="bewilligt">Bewilligen</button></div>';
     if(mode==="gl"&&a.status==="bewilligt") h+='<div class="am">Dispo: '+(a.dispo?'✓ eingetragen '+esc(a.dispo):'<b>noch nicht eingetragen</b>')+'</div>'+
-      (a.dispo?'':'<div class="abtns"><button type="button" class="b-ok" data-act="ein">✓ Im Dispo eingetragen</button></div>');
+      (a.dispo||!CURRENT.dispo?'':'<div class="abtns"><button type="button" class="b-ok" data-act="ein">✓ Im Dispo eingetragen</button></div>');
     if(mode==="gl"&&a.status==="storniert"&&a.dispo) h+='<div class="am">Dispo: '+(a.dispoWeg?'✓ gelöscht '+esc(a.dispoWeg):'<b>noch im Dispo – löschen</b>')+'</div>'+
-      (a.dispoWeg?'':'<div class="abtns"><button type="button" class="b-no" data-act="weg">✓ Aus Dispo gelöscht</button></div>');
+      (a.dispoWeg||!CURRENT.dispo?'':'<div class="abtns"><button type="button" class="b-no" data-act="weg">✓ Aus Dispo gelöscht</button></div>');
     if(mode==="gl"&&a.status==="bewilligt") h+='<div class="sbox"><div class="abtns"><button type="button" class="b-soft" data-act="storno-open">Stornieren …</button></div></div>';
     if(mode==="me"&&a.status==="offen") h+='<div class="abtns"><button type="button" class="b-soft" data-act="zurueck">Zurückziehen</button></div>';
     return h+'</div>';
@@ -1020,7 +1022,7 @@
   }
   function dispoZeit(a){ return a.von===a.bis?chIso(a.von)+(a.halb?" (½ Tag)":""):chIso(a.von)+" – "+chIso(a.bis); }
   function loadDispo(){
-    var me=CURRENT; if(!me||!me.gl) return;
+    var me=CURRENT; $("dispoBlock").style.display=me&&me.dispo?"":"none"; if(!me||!me.dispo) return;
     google.script.run.withSuccessHandler(function(res){
       var n=res.neu||[], l=res.loeschen||[], h="";
       $("dispoCnt").textContent=(n.length+l.length)?"("+(n.length+l.length)+")":"";
@@ -1051,7 +1053,7 @@
         '<div>'+(a.typ==="Ferien"?"Ferien":esc(a.art))+' · '+zeit+' · <b>'+fmtH(a.tage)+'</b> Tag'+(a.tage===1?'':'e')+'</div>'+
         (a.bem?'<div class="am">Bemerkung: '+esc(a.bem)+'</div>':'')+(a.entVon?'<div class="am">bewilligt von '+esc(a.entVon)+'</div>':'')+sn+
         '<div class="am">Dispo: '+(a.dispo?'✓ eingetragen '+esc(a.dispo):'<b>noch nicht eingetragen</b>')+'</div>'+
-        (a.dispo?'':'<div class="abtns"><button type="button" class="b-ok" data-act="ein">✓ Im Dispo eingetragen</button></div>')+
+        (a.dispo||!CURRENT.dispo?'':'<div class="abtns"><button type="button" class="b-ok" data-act="ein">✓ Im Dispo eingetragen</button></div>')+
         '<div class="sbox"><div class="abtns"><button type="button" class="b-soft" data-act="storno-open">Stornieren …</button></div></div></div>';
     }).join(""):'<div class="acempty">Keine bewilligten Abwesenheiten ab heute.</div>';
   }

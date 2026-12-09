@@ -209,7 +209,20 @@ function checkPin(name, pin) {
   var rec = readMitarbeiter_()[String(name || '').trim().toLowerCase()] || {};
   var ok = !rec.pin || rec.pin === String(pin || '').trim();
   if (!ok) cache.put(key, String(fails + 1), 15 * 60);
-  return { ok: ok, gl: ok && !!rec.pin && /(^|[\s,;])gl($|[\s,;])/i.test(rec.rolle || '') };
+  var gl = ok && !!rec.pin && hatRolle_(rec, 'gl');
+  return { ok: ok, gl: gl, dispo: gl && darfDispo_(rec) };
+}
+function hatRolle_(rec, rolle) {
+  return new RegExp('(^|[\\s,;])' + rolle + '($|[\\s,;])', 'i').test((rec && rec.rolle) || '');
+}
+/**
+ * Dispo abhaken darf nur, wer im Reiter Mitarbeiter (Spalte Rolle) zusätzlich "Dispo" hat, z. B. "GL, Dispo".
+ * Hat niemand diese Rolle, dürfen es wie bisher alle GL.
+ */
+function darfDispo_(rec) {
+  if (hatRolle_(rec, 'dispo')) return true;
+  var mit = readMitarbeiter_();
+  return !Object.keys(mit).some(function (k) { return hatRolle_(mit[k], 'dispo'); });
 }
 function requirePin_(name, pin) {
   var r = checkPin(name, pin);
@@ -1517,7 +1530,7 @@ function dispoText_(v) { return v instanceof Date ? fmtChDate_(v) : trim_(v); }
  */
 function getDispoListe(name, pin) {
   var chk = requirePin_(name, pin);
-  if (!chk.gl) throw new Error('Keine Berechtigung (nur GL).');
+  if (!chk.dispo) throw new Error('Keine Berechtigung (Dispo).');
   var neu = [], loeschen = [];
   antragRows_().forEach(function (r) {
     var st = String(r.v[A.STATUS]), ein = dispoText_(r.v[A.DISPO]), weg = dispoText_(r.v[A.DISPO_WEG]);
@@ -1534,7 +1547,7 @@ function getDispoListe(name, pin) {
 /** GL hakt ab: act 'ein' = im Dispo eingetragen, 'weg' = aus Dispo gelöscht (nach Storno). */
 function setDispo(name, pin, id, act) {
   var chk = requirePin_(name, pin);
-  if (!chk.gl) throw new Error('Keine Berechtigung (nur GL).');
+  if (!chk.dispo) throw new Error('Nur wer das Dispo führt, kann hier abhaken.');
   if (act !== 'ein' && act !== 'weg') throw new Error('Unbekannte Aktion.');
   var lock = LockService.getScriptLock(); lock.waitLock(15000);
   try {

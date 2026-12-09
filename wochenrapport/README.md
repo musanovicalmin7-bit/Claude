@@ -67,6 +67,8 @@ Im Google Sheet:
 - **Spalte F `Rolle` im Reiter `Mitarbeiter`:** `GL` bei allen, die Ferienanträge und
   Absenzmeldungen bewilligen dürfen. Eine GL-Person braucht zwingend einen PIN (Spalte E)
   und eine E-Mail-Adresse (Spalte C). PINs nie in dieses Repo schreiben.
+  Zusätzlich `Dispo` (z. B. `GL, Dispo`) bei der Person, die das Messerli-Dispo führt: Nur sie sieht
+  den Block „Fürs Dispo / Outlook“ und die Dispo-Knöpfe. Hat niemand `Dispo`, dürfen es alle GL.
 
 Änderungen sind sofort wirksam – kein erneutes Veröffentlichen nötig.
 
@@ -114,6 +116,7 @@ Ersetzt die Papierformulare. Ablauf:
    bucht der Export dieselbe Absenz aus dem später abgeschickten Wochenrapport nicht nochmals (Hinweis im Export-Dialog).
    Ab 5.20: Ferien werden höchstens mit dem Tagessoll laut Spalte G exportiert (z. B. 7.2 h bei 90 %); mehr wird gekürzt
    und im Export-Dialog gemeldet.
+   Ab 5.21: Dispo-Liste und Dispo-Knöpfe nur noch für Rolle `Dispo` (Spalte F); die anderen GL sehen nur den Status.
    Tagessoll und Arbeitstage stehen im Reiter `Mitarbeiter`, Spalte G (leer = 8 h) und H (leer = Mo–Fr,
    z. B. „Mo–Do“ oder „Di, Mi, Fr“).
    Spalte I „Keine Zeiterfassung“ (x) blendet die Person im Reiter **Kontrolle** aus (z. B. ohne Rapportpflicht).
