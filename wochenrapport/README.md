@@ -117,6 +117,8 @@ Ersetzt die Papierformulare. Ablauf:
    Ab 5.20: Ferien werden höchstens mit dem Tagessoll laut Spalte G exportiert (z. B. 7.2 h bei 90 %); mehr wird gekürzt
    und im Export-Dialog gemeldet.
    Ab 5.21: Dispo-Liste und Dispo-Knöpfe nur noch für Rolle `Dispo` (Spalte F); die anderen GL sehen nur den Status.
+   Ab 5.22: Reiter `Kontrolle`: Wochen, die durch einen bewilligten Antrag gedeckt sind (Ferien, Militär, Kompensation …),
+   sind nicht mehr rot – ohne Rapport blau mit Text (z. B. «Ferien»), mit Rapport zählen die Antragsstunden zum Soll.
    Tagessoll und Arbeitstage stehen im Reiter `Mitarbeiter`, Spalte G (leer = 8 h) und H (leer = Mo–Fr,
    z. B. „Mo–Do“ oder „Di, Mi, Fr“).
    Spalte I „Keine Zeiterfassung“ (x) blendet die Person im Reiter **Kontrolle** aus (z. B. ohne Rapportpflicht).

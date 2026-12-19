@@ -505,7 +505,8 @@ var SHEET_KONTROLLE = 'Kontrolle';
 /**
  * Baut den Reiter "Kontrolle": Zeilen = alle Mitarbeiter, Spalten = Kalender-
  * wochen (von der ersten eingereichten Woche bis zur aktuellen). Zellwert =
- * eingereichte Stunden. Grün >= Sollzeit, Gelb = teilweise, Rot = fehlt.
+ * eingereichte Stunden. Grün >= Sollzeit (bewilligte Absenzen zählen mit), Blau = ganze Woche durch
+ * bewilligten Antrag gedeckt (z. B. "Ferien"), Gelb = teilweise, Rot = fehlt.
  */
 function updateKontrolle() {
   ensureSheets_();
@@ -541,6 +542,24 @@ function updateKontrolle() {
     if (!minMonday || monday < minMonday) minMonday = monday;
   }
 
+  // Bewilligte Abwesenheiten (Ferien, Militär, Kompensation …): Stunden laut Pensum pro Woche.
+  // Eine Woche ohne Rapport, die ganz durch einen bewilligten Antrag gedeckt ist, gilt nicht als "fehlt".
+  var absWeek = {};                      // nameLower -> { mondayIso -> { h, kz:{} } }
+  antragRows_().map(antragObj_).forEach(function (a) {
+    if (a.status !== 'bewilligt' || !a.von || !a.bis) return;
+    var key = a.ma.trim().toLowerCase(), p = pensum_(mitMap[key] || {}), kz = planKuerzel_(a);
+    for (var x = isoToDate_(a.von), e = isoToDate_(a.bis); x && e && x <= e; x.setDate(x.getDate() + 1)) {
+      var wd = x.getDay();
+      if (wd < 1 || wd > 5 || p.tage.indexOf(wd) < 0) continue;
+      if (feiertage_(x.getFullYear()).indexOf(isoDate_(x)) >= 0) continue;
+      var mi = isoDate_(mondayOf_(x));
+      if (!absWeek[key]) absWeek[key] = {};
+      var o = absWeek[key][mi] || (absWeek[key][mi] = { h: 0, kz: {} });
+      o.h += p.stunden * vortagFaktor_(x) * (a.halb ? 0.5 : 1); o.kz[kz] = 1;
+    }
+  });
+  var KZ_TEXT = { F: 'Ferien', M: 'Militär', W: 'Weiterb.', S: 'Schule', KO: 'Kompens.', KR: 'Krank', A: 'Absenz' };
+
   var thisMonday = mondayOf_(new Date());
   if (!minMonday) minMonday = thisMonday;
   var mondays = [];
@@ -556,12 +575,16 @@ function updateKontrolle() {
   var rows = [header], colors = [header.map(function () { return '#EDF3F8'; })];
   employees.forEach(function (e) {
     var row = [e.nr, e.name], color = ['', ''];
-    var wk = byWeek[e.name.toLowerCase()] || {};
+    var wk = byWeek[e.name.toLowerCase()] || {}, aw = absWeek[e.name.toLowerCase()] || {};
     mondays.forEach(function (m) {
-      var h = wk[isoDate_(m)] || 0;
-      row.push(h ? h : '');
+      var h = wk[isoDate_(m)] || 0, ab = aw[isoDate_(m)], abH = ab ? ab.h : 0;
       var soll = wochenSoll_(e.pens, m);                // Soll laut Pensum (Spalte G/H), ohne Feiertage, Vortag 7/8
-      color.push(h >= soll ? '#D9EAD3' : (h > 0 ? '#FFF2CC' : '#F4CCCC'));
+      var gedeckt = h + abH >= soll - 0.01;
+      var txt = ab ? Object.keys(ab.kz).map(function (k) { return KZ_TEXT[k] || k; }).join('/') : '';
+      row.push(h ? h : txt);
+      // Grün = Rapport erfüllt (ggf. mit bewilligter Absenz), Blau = ganz durch bewilligten Antrag gedeckt,
+      // Gelb = teilweise, Rot = fehlt
+      color.push(!h && ab && gedeckt ? '#CFE2F3' : gedeckt ? '#D9EAD3' : (h > 0 || abH > 0 ? '#FFF2CC' : '#F4CCCC'));
     });
     rows.push(row); colors.push(color);
   });
