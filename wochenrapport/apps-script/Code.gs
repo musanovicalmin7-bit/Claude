@@ -97,6 +97,7 @@ function onOpen() {
     .addItem('Ferienplan als Excel', 'exportFerienplanExcel')
     .addSeparator()
     .addItem('Erinnerung offene Anträge einrichten (täglich)', 'setupErinnerung')
+    .addItem('App-Link für Mails festlegen …', 'setAppUrl')
     .addItem('Test: Antrag-Mail an GL senden', 'testAntragMail')
     .addItem('Fremde Einträge aus Entwürfen entfernen …', 'bereinigeEntwuerfe')
     .addToUi();
@@ -976,7 +977,32 @@ function glEmpfaenger_() {
     if (/(^|[\s,;])gl($|[\s,;])/i.test(r.rolle || '') && /@/.test(r.email || '')) out.push(r.email); });
   return out;
 }
-function appUrl_() { try { return ScriptApp.getService().getUrl() || ''; } catch (e) { return ''; } }
+/** Link in den Mails: fest hinterlegter App-Link (Menü "App-Link für Mails festlegen …"),
+ *  sonst wie früher ScriptApp.getService().getUrl() – das liefert bei mehreren Bereitstellungen
+ *  u. U. eine alte, nicht mehr gültige URL. */
+function appUrl_() {
+  try {
+    var u = PropertiesService.getScriptProperties().getProperty('APP_URL');
+    return u || ScriptApp.getService().getUrl() || '';
+  } catch (e) { return ''; }
+}
+
+/** Menü: App-Link für die automatischen Mails hinterlegen (URL der aktiven Web-App-Bereitstellung). */
+function setAppUrl() {
+  var ui = SpreadsheetApp.getUi(), props = PropertiesService.getScriptProperties();
+  var alt = props.getProperty('APP_URL') || '(nicht gesetzt – Google-Standard: ' + (ScriptApp.getService().getUrl() || '–') + ')';
+  var r = ui.prompt('App-Link für Mails',
+    'Aktuell: ' + alt + '\n\nURL der Web-App einfügen (Bereitstellen → Bereitstellungen verwalten → Web-App → URL kopieren).\n' +
+    'Leer lassen und OK = Eintrag löschen.', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  var u = trim_(r.getResponseText());
+  if (!u) { props.deleteProperty('APP_URL'); ui.alert('App-Link gelöscht. Mails verwenden wieder den Google-Standard.'); return; }
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)) {
+    ui.alert('Das sieht nicht nach einer Web-App-URL aus. Erwartet: https://script.google.com/macros/s/…/exec'); return;
+  }
+  props.setProperty('APP_URL', u);
+  ui.alert('Gespeichert. Die Mails verlinken ab jetzt auf:\n' + u);
+}
 
 /**
  * Neuer Antrag. p = { ma, pin, typ: 'Ferien'|'Absenz', art, von, bis (ISO), halb, abzug: 'Ferien'|'ÜZ',
@@ -1754,7 +1780,8 @@ function testAntragMail() {
   if (!an.length) { ui.alert('Niemand gefunden: Im Reiter Mitarbeiter braucht es in Spalte F "GL" und in Spalte C eine E-Mail.'); return; }
   try {
     MailApp.sendEmail({ to: an.join(','), subject: 'Test Ferienantrag-Mail',
-      body: 'Testmail aus dem Wochenrapport. Diese Adressen erhalten neue Ferienanträge und Absenzmeldungen:\n' + an.join('\n') });
+      body: 'Testmail aus dem Wochenrapport. Diese Adressen erhalten neue Ferienanträge und Absenzmeldungen:\n' + an.join('\n') +
+            '\n\nLink zur App (bitte anklicken und prüfen): ' + appUrl_() });
     ui.alert('Testmail gesendet an:\n' + an.join('\n') + '\n\nVerbleibendes Mail-Kontingent heute: ' + MailApp.getRemainingDailyQuota());
   } catch (e) { ui.alert('Mail fehlgeschlagen: ' + (e && e.message || e)); }
 }

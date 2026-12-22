@@ -119,6 +119,9 @@ Ersetzt die Papierformulare. Ablauf:
    Ab 5.21: Dispo-Liste und Dispo-Knöpfe nur noch für Rolle `Dispo` (Spalte F); die anderen GL sehen nur den Status.
    Ab 5.22: Reiter `Kontrolle`: Wochen, die durch einen bewilligten Antrag gedeckt sind (Ferien, Militär, Kompensation …),
    sind nicht mehr rot – ohne Rapport blau mit Text (z. B. «Ferien»), mit Rapport zählen die Antragsstunden zum Soll.
+   Ab 5.23: Menü **App-Link für Mails festlegen …** – der Link in den Antrag- und Erinnerungsmails kommt aus dieser
+   Einstellung (Skripteigenschaft `APP_URL`). Ohne Eintrag liefert Google bei mehreren Bereitstellungen teils eine alte,
+   ungültige URL. Nach jedem Wechsel der Bereitstellung den Link neu hinterlegen und mit der Testmail prüfen.
    Tagessoll und Arbeitstage stehen im Reiter `Mitarbeiter`, Spalte G (leer = 8 h) und H (leer = Mo–Fr,
    z. B. „Mo–Do“ oder „Di, Mi, Fr“).
    Spalte I „Keine Zeiterfassung“ (x) blendet die Person im Reiter **Kontrolle** aus (z. B. ohne Rapportpflicht).
